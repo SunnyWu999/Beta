@@ -14,6 +14,8 @@ app.secret_key = os.environ.get("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY environment variable must be set")
 
+models.init_db()
+
 
 @app.before_request
 def before_request():
@@ -326,6 +328,5 @@ def inject_globals():
 
 
 if __name__ == "__main__":
-    models.init_db()
     port = int(os.environ.get("PORT", 5000))
     app.run(debug=True, host="0.0.0.0", port=port)

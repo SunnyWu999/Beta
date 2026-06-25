@@ -74,6 +74,22 @@ def init_db():
     conn.close()
 
 
+TABLES = ("users", "ideas", "votes", "comments", "evaluations")
+
+
+def database_is_empty():
+    """Return True only if every table has zero rows."""
+    conn = get_db()
+    try:
+        for table in TABLES:
+            count = conn.execute(f"SELECT COUNT(*) AS c FROM {table}").fetchone()["c"]
+            if count > 0:
+                return False
+        return True
+    finally:
+        conn.close()
+
+
 def now_iso():
     return datetime.utcnow().isoformat()
 

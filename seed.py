@@ -37,11 +37,8 @@ DISABILITY_IDEAS = [
 
 def seed():
     models.init_db()
-    conn = models.get_db()
 
-    existing = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"]
-    conn.close()
-    if existing > 0:
+    if not models.database_is_empty():
         print("Database already has data. Skipping seed.")
         print("Delete ideas.db to re-seed.")
         return
