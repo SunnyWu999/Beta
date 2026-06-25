@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — IdeaValidate{% endblock %}
+
+{% block content %}
+<div class="leaderboard-header">
+  <h1>Competition Leaderboard</h1>
+  <p class="leaderboard-note">
+    Top-ranked ideas here are regularly reviewed by VCs scouting for investment and hiring opportunities.
+    Your weighted vote score determines your rank — quality engagement matters.
+  </p>
+</div>
+
+{% if ideas %}
+  <div class="leaderboard-table-wrap">
+    <table class="leaderboard-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Idea</th>
+          <th>Author</th>
+          <th>Score</th>
+          <th>Votes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for idea in ideas %}
+          <tr class="{% if loop.index <= 3 %}top-rank rank-{{ loop.index }}{% endif %}">
+            <td class="rank-cell">
+              {% if loop.index == 1 %}🥇
+              {% elif loop.index == 2 %}🥈
+              {% elif loop.index == 3 %}🥉
+              {% else %}{{ loop.index }}{% endif %}
+            </td>
+            <td><a href="{{ url_for('idea_detail', idea_id=idea.id) }}">{{ idea.title }}</a></td>
+            <td><a href="{{ url_for('profile', username=idea.author) }}">{{ idea.author }}</a></td>
+            <td class="score-cell">{{ "%.1f"|format(idea.score) }}</td>
+            <td>{{ idea.vote_count }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No ideas ranked yet. Submit and vote to populate the leaderboard!</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+<article class="idea-card" data-idea-id="{{ idea.id }}">
+  <div class="vote-column">
+    <button class="vote-btn upvote {% if idea.user_vote and idea.user_vote.vote_value == 1 %}active{% endif %}"
+            data-vote="1" aria-label="Upvote">▲</button>
+    <span class="vote-score">{{ "%.1f"|format(idea.score|default(0)) }}</span>
+    <button class="vote-btn downvote {% if idea.user_vote and idea.user_vote.vote_value == -1 %}active{% endif %}"
+            data-vote="-1" aria-label="Downvote">▼</button>
+  </div>
+  <div class="card-body">
+    <div class="card-meta">
+      <span class="tag tag-{{ idea.prompt_type }}">
+        {% if idea.prompt_type == 'open' %}Open Idea{% else %}Disability Challenge{% endif %}
+      </span>
+      <span class="meta-text">{{ idea.comment_count|default(0) }} comments</span>
+    </div>
+    <h2><a href="{{ url_for('idea_detail', idea_id=idea.id) }}">{{ idea.title }}</a></h2>
+    <p class="excerpt">{{ idea.excerpt }}</p>
+    <div class="card-footer">
+      <span class="author">by <a href="{{ url_for('profile', username=idea.author) }}">{{ idea.author }}</a></span>
+      <div class="card-actions">
+        <a href="{{ url_for('idea_detail', idea_id=idea.id) }}#comments" class="btn btn-ghost btn-sm">Comments</a>
+        <a href="{{ url_for('idea_detail', idea_id=idea.id) }}#evaluate" class="btn btn-ghost btn-sm">Evaluate</a>
+      </div>
+    </div>
+  </div>
+</article>

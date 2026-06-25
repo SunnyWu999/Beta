@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Submit Idea — IdeaValidate{% endblock %}
+
+{% block content %}
+<h1>Submit Your Idea</h1>
+<p class="subtitle">Choose how you'd like to share your business concept.</p>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="open">Prompt 1 — Open Idea</button>
+  <button class="tab-btn" data-tab="disability">Prompt 2 — Guided Idea</button>
+</div>
+
+<div class="tab-panel active" id="tab-open">
+  <div class="form-card">
+    <h2>Enter your own business idea</h2>
+    <p>Describe your concept freely — problem, solution, market, anything that helps others understand it.</p>
+    <form method="post" action="{{ url_for('submit') }}">
+      <input type="hidden" name="prompt_type" value="open">
+      <div class="form-group">
+        <label for="body_text">Your business idea</label>
+        <textarea id="body_text" name="body_text" rows="10"
+                  placeholder="Describe your business idea in as much detail as you'd like…"></textarea>
+      </div>
+      <button type="submit" class="btn">Submit Idea</button>
+    </form>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-disability">
+  <div class="form-card">
+    <h2>Disability challenge idea</h2>
+    <p>Come up with a business idea that tackles a challenge faced by any disability group. A strong submission addresses all five areas below.</p>
+    <form method="post" action="{{ url_for('submit') }}">
+      <input type="hidden" name="prompt_type" value="disability">
+      <div class="form-group">
+        <label for="problem">1. Problem</label>
+        <textarea id="problem" name="problem" rows="3"
+                  placeholder="What specific challenge does this disability group face?"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="solution">2. Solution</label>
+        <textarea id="solution" name="solution" rows="3"
+                  placeholder="How does your idea solve this problem?"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="target_audience">3. Target Audience</label>
+        <textarea id="target_audience" name="target_audience" rows="2"
+                  placeholder="Who exactly is this for? Be specific about the disability group and context."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="why_them">4. Why Them</label>
+        <textarea id="why_them" name="why_them" rows="2"
+                  placeholder="Why this audience specifically? Why is now the right time?"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="differentiation">5. Differentiation</label>
+        <textarea id="differentiation" name="differentiation" rows="2"
+                  placeholder="What makes this different from existing solutions?"></textarea>
+      </div>
+      <button type="submit" class="btn">Submit Guided Idea</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+{% endblock %}

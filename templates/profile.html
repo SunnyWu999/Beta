@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} — IdeaValidate{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+  <h1>{{ profile_user.username }}</h1>
+  <div class="status-badge {% if status.active %}status-active{% else %}status-inactive{% endif %}">
+    {% if status.active %}
+      Active voter — votes count at <strong>{{ status.weight }}×</strong> weight
+    {% else %}
+      Standard voter — votes count at <strong>{{ status.weight }}×</strong> weight
+    {% endif %}
+  </div>
+  <p class="status-detail">
+    To earn 1.5× vote weight: stay active (post within {{ ACTIVE_USER_DAYS }} days)
+    and receive at least {{ ACTIVE_USER_UPVOTE_THRESHOLD }} upvotes on your ideas.
+    Current upvotes received: <strong>{{ status.upvotes }}</strong>.
+  </p>
+</div>
+
+<h2>Submitted Ideas ({{ ideas|length }})</h2>
+{% if ideas %}
+  <div class="idea-list">
+    {% for idea in ideas %}
+      <article class="idea-card idea-card-readonly">
+        <div class="vote-column">
+          <span class="vote-score">{{ "%.1f"|format(idea.score) }}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="tag tag-{{ idea.prompt_type }}">
+              {% if idea.prompt_type == 'open' %}Open Idea{% else %}Disability Challenge{% endif %}
+            </span>
+            <span class="meta-text">{{ idea.comment_count }} comments</span>
+          </div>
+          <h2><a href="{{ url_for('idea_detail', idea_id=idea.id) }}">{{ idea.title }}</a></h2>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-state">No ideas submitted yet.</p>
+{% endif %}
+{% endblock %}

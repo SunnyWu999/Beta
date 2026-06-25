@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ idea.title }} — IdeaValidate{% endblock %}
+
+{% block content %}
+<article class="idea-detail" data-idea-id="{{ idea.id }}">
+  <div class="detail-header">
+    <div class="vote-column vote-column-lg">
+      <button class="vote-btn upvote {% if user_vote and user_vote.vote_value == 1 %}active{% endif %}"
+              data-vote="1" aria-label="Upvote">▲</button>
+      <span class="vote-score">{{ "%.1f"|format(score) }}</span>
+      <button class="vote-btn downvote {% if user_vote and user_vote.vote_value == -1 %}active{% endif %}"
+              data-vote="-1" aria-label="Downvote">▼</button>
+    </div>
+    <div>
+      <span class="tag tag-{{ idea.prompt_type }}">
+        {% if idea.prompt_type == 'open' %}Open Idea{% else %}Disability Challenge{% endif %}
+      </span>
+      <h1>{{ idea.title }}</h1>
+      <p class="meta-line">
+        by <a href="{{ url_for('profile', username=idea.author) }}">{{ idea.author }}</a>
+        · {{ vote_count }} vote{{ 's' if vote_count != 1 else '' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="idea-content">
+    {% if idea.prompt_type == 'open' %}
+      <div class="idea-body">{{ idea.body_text }}</div>
+    {% else %}
+      <div class="guided-fields">
+        <div class="field-block">
+          <span class="field-label">Problem</span>
+          <p>{{ idea.problem }}</p>
+        </div>
+        <div class="field-block">
+          <span class="field-label">Solution</span>
+          <p>{{ idea.solution }}</p>
+        </div>
+        <div class="field-block">
+          <span class="field-label">Target Audience</span>
+          <p>{{ idea.target_audience }}</p>
+        </div>
+        <div class="field-block">
+          <span class="field-label">Why Them</span>
+          <p>{{ idea.why_them }}</p>
+        </div>
+        <div class="field-block">
+          <span class="field-label">Differentiation</span>
+          <p>{{ idea.differentiation }}</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <section class="evaluation-section" id="evaluate">
+    <h2>AI Evaluation</h2>
+    {% if evaluation %}
+      <div class="evaluation-result">
+        <div class="eval-score">
+          <span class="score-number">{{ "%.1f"|format(evaluation.score) }}</span>
+          <span class="score-label">/ 10</span>
+        </div>
+        <p class="eval-feedback">{{ evaluation.feedback_text }}</p>
+        <p class="eval-meta">Evaluated {{ evaluation.created_at[:10] }}</p>
+        {% if current_user %}
+          <form method="post" action="{{ url_for('evaluate_idea', idea_id=idea.id) }}" class="inline-form">
+            <input type="hidden" name="re_evaluate" value="1">
+            <button type="submit" class="btn btn-ghost btn-sm">Re-evaluate</button>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="eval-placeholder">Get an AI-powered assessment of this idea's clarity, viability, and differentiation.</p>
+      {% if current_user %}
+        <form method="post" action="{{ url_for('evaluate_idea', idea_id=idea.id) }}">
+          <button type="submit" class="btn">Evaluate This Idea</button>
+        </form>
+      {% else %}
+        <p><a href="{{ url_for('login', next=request.url) }}">Log in</a> to request an evaluation.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  <section class="comments-section" id="comments">
+    <h2>Comments ({{ comments|length }})</h2>
+    {% if current_user %}
+      <form class="comment-form" id="comment-form">
+        <textarea id="comment-text" rows="3" placeholder="Share your thoughts…"></textarea>
+        <button type="submit" class="btn btn-sm">Post Comment</button>
+      </form>
+    {% else %}
+      <p class="comment-login"><a href="{{ url_for('login', next=request.url) }}">Log in</a> to comment.</p>
+    {% endif %}
+    <div class="comment-list" id="comment-list">
+      {% for comment in comments %}
+        <div class="comment" data-comment-id="{{ comment.id }}">
+          <div class="comment-header">
+            <strong><a href="{{ url_for('profile', username=comment.author) }}">{{ comment.author }}</a></strong>
+            <span class="comment-date">{{ comment.created_at[:10] }}</span>
+          </div>
+          <p>{{ comment.text }}</p>
+        </div>
+      {% else %}
+        <p class="no-comments">No comments yet. Start the conversation.</p>
+      {% endfor %}
+    </div>
+  </section>
+</article>
+{% endblock %}

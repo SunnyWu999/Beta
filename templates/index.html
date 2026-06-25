@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Feed — IdeaValidate{% endblock %}
+
+{% block content %}
+<div class="vc-banner">
+  <strong>VCs are watching.</strong>
+  Ideas on this leaderboard are reviewed by venture investors scouting for investment and hiring opportunities. Submit your best work — top-ranked founders may be contacted directly.
+</div>
+
+<div class="page-header">
+  <h1>Business Ideas</h1>
+  <div class="sort-toggle">
+    <a href="{{ url_for('index', sort='new') }}" class="{% if sort == 'new' %}active{% endif %}">New</a>
+    <a href="{{ url_for('index', sort='top') }}" class="{% if sort == 'top' %}active{% endif %}">Top</a>
+  </div>
+</div>
+
+{% if ideas %}
+  <div class="idea-list">
+    {% for idea in ideas %}
+      {% include "partials/idea_card.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No ideas yet. Be the first to submit!</p>
+    {% if current_user %}
+      <a href="{{ url_for('submit') }}" class="btn">Submit an Idea</a>
+    {% else %}
+      <a href="{{ url_for('register') }}" class="btn">Register to Submit</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
